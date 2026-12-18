@@ -1,0 +1,30 @@
+{
+  "name": "sharp-mobile-print",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node test.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "start": "vite preview --port 4173 --strictPort"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/howiewe/sharp-mobile-print.git"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/howiewe/sharp-mobile-print/issues"
+  },
+  "homepage": "https://github.com/howiewe/sharp-mobile-print#readme",
+  "dependencies": {
+    "heic-to": "^1.6.7",
+    "pdfjs-dist": "^6.5.438",
+    "vite": "^7.3.8"
+  },
+  "devDependencies": {
+    "pdf-lib": "^1.17.1",
+    "playwright-core": "^1.66.1"
+  }
+}

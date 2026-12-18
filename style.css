@@ -1,0 +1,24 @@
+*{box-sizing:border-box}body{margin:0;background:#f5f7f6;color:#192f30;font:16px/1.5 system-ui,"Microsoft JhengHei",sans-serif}
+header,main{max-width:1060px;margin:auto;padding:22px;display:flex;align-items:center;gap:14px}
+header b{font-size:22px}small{margin-left:auto;font-weight:600}main{padding-top:0;align-items:start;gap:22px}
+section,aside,dialog{background:white;border-radius:18px;padding:24px;border:1px solid #dce5e2;box-shadow:0 4px 12px #24383106}
+section{flex:1;min-width:0}aside{width:36%}h1,h2{margin:0;font-size:18px}span,p,small{color:#566e6b;font-size:14px}
+.row,.pager,.pair{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#stage{margin:18px 0 14px;border-radius:12px;background:radial-gradient(#cbdad6 1px,transparent 1px) 0 0/15px 15px,#edf3f1;padding:24px}
+#paper{width:min(100%,37vh);aspect-ratio:210/297;background:white;margin:auto;box-shadow:0 5px 18px #15393922;position:relative}
+canvas{position:absolute;width:92.9%;height:89.5%;left:3.55%;top:5.25%}
+#empty:not([hidden]){display:flex;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:10px}
+#empty svg{max-height:25%}#empty button{margin-top:10px}
+button,select{font:inherit;font-weight:600;font-size:15px;background:white;color:#125a51;border:1px solid #ccdbd7;border-radius:10px;padding:10px 14px;cursor:pointer}
+button:hover:enabled{background:#edf5f2}button:disabled{opacity:.42;cursor:default}
+button.primary{background:#125a51;color:white;border-color:transparent}button.primary:hover:enabled{background:#0b463e}
+.link{padding:6px;border:0}.pager{justify-content:center;gap:24px}.pager button{font-size:22px;padding:0 14px}
+hr{border:none;border-top:1px solid #e2eae7;margin:22px 0}
+fieldset{padding:0;border:0;margin:16px 0 0}input[type=range]{width:100%;accent-color:#125a51;margin:14px 0 20px}
+.pair>*{flex:1;padding:10px 4px}.wide{width:100%;margin-top:10px}select{margin-top:12px}
+#list{max-height:160px;overflow:auto;margin-top:10px;color:#617673;font-size:14px}
+#list button:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1;text-align:left;border:0}#list .active{background:#e3f2ed}
+dialog{max-width:min(420px,95%);color:inherit}dialog::backdrop{background:#13262988}
+@media(max-width:760px){main{display:block}main,header{padding:12px}section,aside{padding:16px;width:100%;margin-bottom:12px}#stage{padding:14px;margin:12px 0}#paper{width:min(100%,max(220px,32vh))}header b{font-size:18px}small{font-size:12px}}
+
+#ip{width:100%;font:inherit;padding:10px;border:1px solid #ccdbd7;border-radius:10px}#invalid{color:#a33}
