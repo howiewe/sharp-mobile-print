@@ -62,7 +62,7 @@ function display(editing=false){
   for(const [id,key] of [['originalSize','original'],['fit','fit'],['custom','custom']])
     el(id).setAttribute('aria-pressed',p.mode===key)
   el('originalSize').disabled=!p.original
-  el('lock').textContent=p.locked?'🔒 等比':'🔓 自由'
+  el('lock').title=p.locked?'解除比例鎖定':'鎖定寬高比例'
   el('lock').setAttribute('aria-pressed',p.locked)
   for(const k of ['w','h'])if(!editing||document.activeElement!==el(k))
     el(k).value=p[k]?Number(p[k].toFixed(2)):''

@@ -40,7 +40,10 @@ fieldset{min-width:0;margin:0 0 14px}
 .modes [aria-pressed=true]{background:#125a51!important;color:white}
 .measures label{min-width:0;color:#526864;font-size:13px}
 .measures input{display:block;width:100%;padding:9px 7px;border:1px solid #aec7c1;border-radius:8px;font-size:16px}
-#lock{flex:none;align-self:end;padding:9px}
+#lock{flex:none;align-self:end;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:#edf3f1}
+#lock[aria-pressed=true]{background:#d9efe8;color:#125a51}
+#lock[aria-pressed=true] .key{stroke:#d9efe8}
+#lock[aria-pressed=true] .open,#lock[aria-pressed=false] .closed{display:none}
 #hint{margin:8px 0;color:#526864}
 #hint.warn{color:#a33}
 canvas{touch-action:none;cursor:grab;outline:1px dashed #a4beb8;filter:grayscale(1)}

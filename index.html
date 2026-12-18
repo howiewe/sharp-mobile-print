@@ -30,7 +30,12 @@
 <fieldset disabled hidden>
 <div class="pair"><button id="rotate">↻ 旋轉</button><button id="center">置中</button><button id="reset">還原</button></div>
 <div class="pair modes"><button id="originalSize">原始尺寸</button><button id="fit">符合頁面</button><button id="custom">自訂</button></div>
-<div class="row measures"><label>寬 mm<input id="w" type="number" min="0.1" step="any" inputmode="decimal"></label><button id="lock">鎖定</button><label>高 mm<input id="h" type="number" min="0.1" step="any" inputmode="decimal"></label></div>
+<div class="row measures"><label>寬 mm<input id="w" type="number" min="0.1" step="any" inputmode="decimal"></label><button id="lock" aria-label="鎖定寬高比例" aria-pressed="true">
+<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+<g class="closed"><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0v3"/><rect x="4" y="9" width="16" height="12.5" rx="3" fill="currentColor" stroke="none"/></g>
+<g class="open"><path d="M7.5 10V7a4.5 4.5 0 0 1 9 0"/><rect x="4.75" y="10" width="14.5" height="11" rx="2.5"/></g>
+<path class="key" d="M12 14.5v2"/>
+</svg></button><label>高 mm<input id="h" type="number" min="0.1" step="any" inputmode="decimal"></label></div>
 <p id="hint" role="status"></p><button id="fix" hidden>超出範圍的頁面改為符合頁面</button>
 </fieldset>
 <div class="row"><h2>文件</h2><button class="pick link">＋ 加入</button></div>
