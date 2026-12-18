@@ -22,3 +22,14 @@ dialog{max-width:min(420px,95%);color:inherit}dialog::backdrop{background:#13262
 @media(max-width:760px){main{display:block}main,header{padding:12px}section,aside{padding:16px;width:100%;margin-bottom:12px}#stage{padding:14px;margin:12px 0}#paper{width:min(100%,max(220px,32vh))}header b{font-size:18px}small{font-size:12px}}
 
 #ip{width:100%;font:inherit;padding:10px;border:1px solid #ccdbd7;border-radius:10px}#invalid{color:#a33}
+
+#printer{width:calc(100% - 44px);max-width:1016px;margin:0 auto 16px;background:white;border:1px solid #dce5e2;border-radius:18px;padding:16px 24px}
+#lamp{font-size:14px;color:#536966;margin-top:4px}
+#lamp[data-state]::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:#ee8a16;margin-right:7px}
+#lamp[data-state=found]::before{background:#139769}
+#panel{border-top:1px solid #e2eae7;margin-top:12px;padding-top:10px}
+summary,a{color:#125a51;cursor:pointer;font-weight:600}
+#clip{position:relative;overflow:hidden;margin:auto;max-width:480px}
+#clip iframe{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;border:none}
+#destination{overflow-wrap:anywhere}
+@media(max-width:760px){#printer{width:calc(100% - 24px);margin-bottom:0;padding:14px 16px}}

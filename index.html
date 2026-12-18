@@ -5,7 +5,14 @@
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg">
 <link rel="stylesheet" href="/style.css"><title>隨手印 · SHARP MX-M316N</title><link rel="apple-touch-icon" href="./icon192.png"></head>
 <body>
-<header><img src="./icon.svg" width="42" alt=""><b>隨手印</b><small>SHARP MX-M316N</small></header>
+<header><img src="./icon.svg" width="42" alt=""><b>隨手印</b></header>
+<div id="printer">
+<div class="row"><div><b>SHARP MX-M316N</b><div id="lamp" role="status">正在尋找印表機…</div></div><button id="settings">設定</button></div>
+<details id="panel"><summary>印表機狀態</summary>
+<div class="row"><span>原廠即時頁面</span><button class="link" id="refresh">重新整理</button></div>
+<div id="clip"></div>
+<p>若畫面空白或不完整，請允許區域網路存取或<a id="original" target="_blank" rel="noopener noreferrer">開啟原廠頁面</a>。</p>
+</details></div>
 <main>
 <section>
 <div class="row"><h1>列印預覽</h1><span>A4 · 黑白 · 單面</span></div>
@@ -29,12 +36,22 @@
 <div class="pair"><button id="rotate">↻　旋轉 90°</button><button id="reset">還原排版</button></div>
 </fieldset>
 <hr>
-<div class="row"><h2>輸出設定</h2><span>300 dpi</span></div>
+<div class="row"><h2>輸出設定</h2><button class="link" id="quality"></button></div>
 <div class="row">份數<select id="copies" aria-label="份數"></select></div>
 <p id="status" role="status">檔案在本機處理，確認後才送印。</p>
 <button id="send" class="primary wide" disabled>直接列印…</button>
 </aside></main>
-<dialog><h2>確認送印至 SHARP？</h2><p>MX-M316N</p><label>印表機區網 IP <input id="ip" inputmode="decimal" placeholder="192.168.x.x"></label><p role="alert" id="invalid"></p><strong id="summary"></strong>
+<dialog><h2>確認送印至 SHARP？</h2><p id="destination"></p><strong id="summary"></strong>
 <p>此功能仍在測試。按下確認後會透過區域網路 HTTP 傳送文件，可能立即出紙。請先核對設備 IP。瀏覽器無法確認出紙結果，請勿重複送印。</p>
 <div class="pair"><button id="cancel" autofocus>取消</button><button class="primary" id="confirm">確認送印</button></div></dialog>
+<dialog id="prefs">
+<h2>印表機設定</h2>
+<label class="row">列印品質<select id="dpi"><option value="600">600 DPI（預設）</option><option value="300">300 DPI（快速）</option></select></label>
+<p>600 DPI 細節較多，若手機處理較慢可選 300 DPI。</p>
+<label>手動指定區網 IP（選填）<input id="ip" inputmode="decimal" placeholder="留空自動尋找"></label>
+<p>自動模式會先用主機名稱尋找，找不到時使用 192.168.1.199。請允許瀏覽器存取區域網路。燈號無法確認設備身分。</p>
+<button id="auto" class="link">清空並改用自動尋找</button>
+<p role="alert" id="invalid"></p>
+<div class="pair"><button id="dismiss">取消</button><button class="primary" id="apply">儲存設定</button></div>
+</dialog>
 <script type="module" src="/app.js"></script></body></html>

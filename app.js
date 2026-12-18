@@ -1,4 +1,5 @@
-import {W,H,raster,encode,form} from './pcl.js'
+import {dpi,target} from './printer.js'
+import {W,H,diffusion,raster,encode,form} from './pcl.js'
 const $=s=>document.querySelector(s), el=id=>$('#'+id)
 const canvas=$('canvas'), ctx=canvas.getContext('2d',{willReadFrequently:true})
 canvas.width=W;canvas.height=H
@@ -64,6 +65,48 @@ async function render(p){
   if(docPage){img.width=0;docPage.cleanup()}
   return raster(ctx)
 }
+// Render at print resolution in horizontal strips, preserving dither errors across seams.
+async function printPage(p,resolution){
+  if(resolution===300)return render(p)
+  const width=W*2,height=H*2,strip=document.createElement('canvas')
+  const g=strip.getContext('2d',{willReadFrequently:true})
+  const state=diffusion(width),bits=new Uint8Array(width*height/8)
+  const turn=p.angle%180!==0
+  const w=turn?height:width,h=turn?width:height
+  let pdf,img,viewport
+  if(p.pdf){
+    pdf=await p.source.getPage(p.num)
+    const v=pdf.getViewport({scale:1})
+    viewport=pdf.getViewport({scale:Math.min(w/v.width,h/v.height)*p.scale/100})
+  }else{
+    img=new Image()
+    const url=URL.createObjectURL(p.source)
+    try{img.src=url;await img.decode()}finally{URL.revokeObjectURL(url)}
+  }
+  const k=img?Math.min(w/img.width,h/img.height)*p.scale/100:1
+  const dw=img?img.width*k:viewport.width,dh=img?img.height*k:viewport.height
+  strip.width=width
+  try{
+    for(let y=0;y<height;y+=1570){
+      strip.height=1570
+      g.fillStyle='white';g.fillRect(0,0,width,strip.height)
+      g.translate(width/2,height/2-y)
+      g.rotate(p.angle*Math.PI/180)
+      g.translate(-dw/2,-dh/2)
+      if(pdf){
+        const m=g.getTransform()
+        g.resetTransform()
+        await pdf.render({canvasContext:g,viewport,transform:[m.a,m.b,m.c,m.d,m.e,m.f]}).promise
+      }else{
+        g.imageSmoothingQuality='high'
+        g.drawImage(img,0,0,dw,dh)
+      }
+      bits.set(raster(g,state,false),y*width/8)
+      await new Promise(resolve=>setTimeout(resolve,0))
+    }
+    return bits
+  }finally{strip.width=0;pdf?.cleanup()}
+}
 async function run(fn){
   if(busy)return
   busy=true;sync()
@@ -116,16 +159,16 @@ el('reset').onclick=()=>{Object.assign(pages[index],{angle:0,scale:100});preview
 el('scale').oninput=e=>el('percent').textContent=e.target.value+'%'
 el('scale').onchange=e=>{pages[index].scale=+e.target.value;preview()}
 const copies=()=>Number(el('copies').value)
-function output(ip){
+function output(ip,resolution){
   return run(async()=>{
     const data=[]
     try{
       for(const p of pages){
         status('產生列印資料中 '+(data.length+1)+' / '+pages.length)
-        data.push(await render(p))
+        data.push(await printPage(p,resolution))
       }
     }finally{await render(pages[index])}
-    const blob=encode(data,copies())
+    const blob=encode(data,copies(),resolution)
 
       try{
         await fetch('http://'+ip+'/submit_print.html',{method:'POST',mode:'no-cors',credentials:'omit',body:form(blob),signal:AbortSignal.timeout(45000)})
@@ -133,24 +176,19 @@ function output(ip){
       }catch{status('無法確認傳送結果，請先查看影印機和網路，避免重複送印。')}
   })
 }
+let job
 el('send').onclick=()=>{
+  if(!target){status('正在尋找印表機，請稍候再試。');return}
+  job={host:target,resolution:dpi}
+  el('destination').textContent=target+' · '+dpi+' DPI'
   el('summary').textContent=pages.length+' 頁 × '+copies()+' 份，共 '+pages.length*copies()+' 張 A4'
-  el('invalid').textContent=''
-  el('ip').value=localStorage.getItem('sharp-printer-ip')||''
   dialog.showModal()
 }
 el('cancel').onclick=()=>dialog.close()
 el('confirm').onclick=()=>{
   if(!dialog.open)return
-  const ip=el('ip').value.trim(), octets=ip.split('.')
-  const [a,b]=octets.map(Number)
-  if(octets.length!==4||!octets.every(v=>/^(0|[1-9][0-9]{0,2})$/.test(v)&&+v<256)||
-     !(a===10||a===192&&b===168||a===172&&b>=16&&b<=31)){
-    el('invalid').textContent='請輸入有效的區域網路 IPv4 位址。'
-    return
-  }
-  localStorage.setItem('sharp-printer-ip',ip)
-  dialog.close();output(ip)
+  dialog.close()
+  output(job.host,job.resolution)
 }
 sync()
 if('serviceWorker' in navigator && import.meta.env.PROD)navigator.serviceWorker.register('./sw.js')
