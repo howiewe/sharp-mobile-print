@@ -78,3 +78,8 @@ fieldset{scroll-margin-bottom:100px}
 #advanced{margin-bottom:18px}
 #advanced label{display:block;margin-top:12px}
 #prefs{max-height:90dvh;overflow:auto}
+
+.shortcut{display:block;margin:0 0 16px;font-size:15px}
+#handoff{max-width:1016px;margin:0 auto 12px;padding:12px;background:#e1f2ed;border-radius:12px;width:calc(100% - 28px)}
+#pasteNote{margin-left:8px}
+#manualPaste{margin-top:10px;padding:10px;background:white;border-radius:8px}

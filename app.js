@@ -303,3 +303,44 @@ async function shared(){
   await add(fd.getAll('files'))
 }
 shared().catch(()=>status('讀取分享失敗，請重新選檔。'))
+
+// Never inspect the clipboard on page load. iOS requires a user gesture.
+function handoff(){
+  if(location.hash!=='#paste')return
+  history.replaceState(null,'',location.pathname+location.search)
+  el('handoff').hidden=false
+  el('manualPaste').hidden=true
+  el('pasteNote').textContent='從 iPhone 捷徑加入'
+  el('handoff').scrollIntoView()
+}
+window.addEventListener('hashchange',handoff)
+handoff()
+async function importClipboard(files){
+  if(!files.length||busy)throw Error()
+  const before=pages.length
+  await add(files)
+  if(pages.length===before)throw Error()
+  el('handoff').hidden=true
+}
+el('pasteImage').onclick=async()=>{
+  el('pasteImage').disabled=true
+  try{
+    const items=await navigator.clipboard.read()
+    const files=[]
+    for(const item of items){
+      const type=item.types.find(t=>/^image\/(png|jpeg|webp|heic|heif)$/i.test(t))
+      if(type)files.push(new File([await item.getType(type)],'捷徑圖片.'+type.split('/')[1],{type}))
+    }
+    await importClipboard(files)
+  }catch{
+    el('pasteNote').textContent='未讀到圖片，請手動貼上或選檔。'
+    el('manualPaste').hidden=false
+  }finally{el('pasteImage').disabled=false}
+}
+el('manualPaste').onbeforeinput=e=>e.preventDefault()
+el('manualPaste').ondrop=e=>e.preventDefault()
+el('manualPaste').onpaste=e=>{
+  e.preventDefault()
+  importClipboard([...e.clipboardData.files].filter(f=>f.type.startsWith('image/')))
+    .catch(()=>{el('pasteNote').textContent='請重新分享圖片或選檔。'})
+}

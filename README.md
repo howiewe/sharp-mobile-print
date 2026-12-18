@@ -8,7 +8,7 @@
 
 **「直接列印」經二次確認會真的送出文件**，優先使用指定的 .local 名稱，圖片偵測失敗時使用 192.168.1.199。手動指定的區網 IP 優先，清空後恢復自動。IP 與畫質記在此瀏覽器 ，僅適用信任的區網。先核對設備 IP。明文 HTTP、跨來源限制、區域網路權限與登入狀態皆可能影響結果。無法從 opaque 回應判定成功，請先檢查出紙與佇列。實機確認前請勿處理機密文件。
 
-正式版建置的 dist 目錄可放在 HTTPS 網站根目錄。Android 安裝 PWA 後可測試分享檔案，暫存於該網站的 Cache Storage，讀取後移除。中斷時可能殘留，必要時清除網站資料。尚未實測 LINE、手機分享或 HTTPS 到 HTTP 的送印。iPhone 分享入口未實作。推送 main 後由 GitHub Actions 測試並部署至 [GitHub Pages](https://howiewe.github.io/sharp-mobile-print/)。
+正式版建置的 dist 目錄可放在 HTTPS 網站根目錄。Android 安裝 PWA 後可測試分享檔案，暫存於該網站的 Cache Storage，讀取後移除。中斷時可能殘留，必要時清除網站資料。尚未實測 LINE、手機分享或 HTTPS 到 HTTP 的送印。iPhone 可下載 [SHARP 列印捷徑](https://howiewe.github.io/sharp-mobile-print/SHARP%20%E5%88%97%E5%8D%B0.shortcut)，用「檔案」App 開啟後加入。在相簿分享一張照片給捷徑，再點網站的「貼上圖片」。捷徑會覆寫本機剪貼簿，只開啟公開網址，不自動送印。由 Shortcuty 簽署，原始碼在 ios/SHARP.cherri，尚未實機驗證。推送 main 後由 GitHub Actions 測試並部署至 [GitHub Pages](https://howiewe.github.io/sharp-mobile-print/)。
 
 自動模式會檢查主機名稱及固定 IP。任一地址的兩張圖片符合預期尺寸就顯示綠燈，兩者皆未通過才顯示橘燈。手動模式只檢查指定 IP。燈號無法確認設備身分或能否列印。狀態面板只裁切原廠頁面，瀏覽器限制或字體差異可能讓畫面無法顯示或位置偏移。
 

@@ -12,6 +12,11 @@
 <div class="row"><a id="original" target="_blank" rel="noopener noreferrer">開啟原廠頁面</a><button class="link" id="refresh">重新整理</button></div>
 <div id="clip"></div>
 </details></div>
+<div id="handoff" hidden>
+<button class="primary" id="pasteImage">貼上圖片</button>
+<span id="pasteNote" role="status">從 iPhone 捷徑加入</span>
+<div hidden id="manualPaste" contenteditable="true" role="textbox" aria-label="長按貼上圖片">長按這裡，選「貼上」</div>
+</div>
 <main>
 <section>
 <div class="row"><h1>列印預覽</h1><span>A4 · 黑白 · 單面</span></div>
@@ -56,6 +61,7 @@
 <button id="retry" class="wide">檢查並請求區網權限</button>
 <p id="accessHint" role="status"></p>
 </div>
+<a class="shortcut" download="SHARP 列印.shortcut" href="./SHARP%20列印.shortcut">下載 iPhone 分享捷徑 ↗</a>
 <details id="advanced"><summary>進階設定</summary>
 <label>印表機 IP<input id="ip" inputmode="decimal" placeholder="留空自動尋找"></label>
 <button id="auto" class="link">恢復自動</button>

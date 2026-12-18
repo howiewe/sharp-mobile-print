@@ -1,0 +1,10 @@
+#include 'actions/sharing'
+#include 'actions/web'
+#define name SHARP 列印
+#define inputs image
+#define from sharesheet
+#define glyph printer
+#define color teal
+
+setClipboard(ShortcutInput, true)
+openURL("https://howiewe.github.io/sharp-mobile-print/#paste")

@@ -80,6 +80,7 @@ async function discover(){
 }
 const retry=el('retry'),access=el('access'),hint=el('accessHint')
 const labels={granted:'已允許',denied:'已封鎖',prompt:'尚未確認',unknown:'無法查詢'}
+const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
 let permission
 async function checkPermission(){
   for(const name of ['local-network','local-network-access']){
@@ -97,6 +98,11 @@ async function checkPermission(){
 }
 function showPermission(){
   const state=permission?.state||'unknown'
+  if(iOS&&['prompt','unknown'].includes(state)){
+    access.textContent='連線檢查'
+    hint.textContent='Safari 可能不顯示授權視窗，可直接檢查連線。'
+    return
+  }
   access.textContent=labels[state]
   hint.textContent=state==='denied'?'請在瀏覽器的網站設定中允許區網存取。':
     state==='unknown'?'此瀏覽器可直接測試連線，可能不會跳出詢問。':''
@@ -112,7 +118,7 @@ retry.onclick=async()=>{
     const found=lamp.dataset.state==='found'
     if(permission?.state!=='denied'){
       hint.textContent=found?'已偵測到印表機。':'未偵測到，請確認 Wi-Fi 與印表機。'
-      if(!found&&permission?.state==='prompt')hint.textContent='未偵測到。若出現權限提示，請選「允許」。'
+      if(!iOS&&!found&&permission?.state==='prompt')hint.textContent='未偵測到。若出現權限提示，請選「允許」。'
     }
   }finally{
     retry.disabled=false
