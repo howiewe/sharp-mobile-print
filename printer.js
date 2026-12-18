@@ -78,13 +78,59 @@ async function discover(){
   lamp.textContent=found?'已偵測到':'未偵測到'
   refresh()
 }
-el('retry').onclick=()=>{prefs.close();discover()}
+const retry=el('retry'),access=el('access'),hint=el('accessHint')
+const labels={granted:'已允許',denied:'已封鎖',prompt:'尚未確認',unknown:'無法查詢'}
+let permission
+async function checkPermission(){
+  for(const name of ['local-network','local-network-access']){
+    try{
+      if(permission)permission.onchange=null
+      permission=await navigator.permissions.query({name})
+      permission.onchange=()=>{
+        showPermission()
+        if(permission.state==='granted'&&!retry.disabled)discover()
+      }
+      break
+    }catch{} // Safari and older Chrome may not expose a permission descriptor.
+  }
+  showPermission()
+}
+function showPermission(){
+  const state=permission?.state||'unknown'
+  access.textContent=labels[state]
+  hint.textContent=state==='denied'?'請在瀏覽器的網站設定中允許區網存取。':
+    state==='unknown'?'此瀏覽器可直接測試連線，可能不會跳出詢問。':''
+}
+retry.onclick=async()=>{
+  retry.disabled=true
+  retry.textContent='檢查中…'
+  hint.textContent=''
+  try{
+    // Start the real read-only request in the click handler for user activation.
+    await discover()
+    await checkPermission()
+    const found=lamp.dataset.state==='found'
+    if(permission?.state!=='denied'){
+      hint.textContent=found?'已偵測到印表機。':'未偵測到，請確認 Wi-Fi 與印表機。'
+      if(!found&&permission?.state==='prompt')hint.textContent='未偵測到。若出現權限提示，請選「允許」。'
+    }
+  }finally{
+    retry.disabled=false
+    retry.textContent='檢查並請求區網權限'
+  }
+}
+window.addEventListener('pageshow',()=>{if(prefs.open)checkPermission()})
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&prefs.open)checkPermission()
+})
 panel.ontoggle=refresh
 el('refresh').onclick=discover
 el('settings').onclick=el('quality').onclick=()=>{
   el('ip').value=manual
   el('dpi').value=dpi
   el('invalid').textContent=''
+  el('advanced').open=false
+  checkPermission()
   prefs.showModal()
 }
 el('auto').onclick=()=>{el('ip').value='';el('invalid').textContent=''}

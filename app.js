@@ -56,8 +56,8 @@ function display(editing=false){
   el('hint').className=bad!==-1?'warn':''
   el('hint').textContent=bad!==-1?
     '第 '+(bad+1)+' 頁尺寸無效或超出範圍。可印上限 195.07 × 265.85 mm，請調整後再列印。':
-    !p.original&&p.mode==='fit'?'沒有原始尺寸資料，已符合頁面。':
-    p.mode==='original'?'依檔案尺寸顯示。可拖曳移動，原始尺寸不會隨手勢縮放。':
+    !p.original&&p.mode==='fit'?'無原始尺寸，已符合頁面。':
+    p.mode==='original'?'原始尺寸 · 可拖曳移動':
     '拖曳移動 · 雙指縮放 · 雙擊置中'
   for(const [id,key] of [['originalSize','original'],['fit','fit'],['custom','custom']])
     el(id).setAttribute('aria-pressed',p.mode===key)
@@ -269,7 +269,7 @@ function output(ip,resolution){
 
       try{
         await fetch('http://'+ip+'/submit_print.html',{method:'POST',mode:'no-cors',credentials:'omit',body:form(blob),signal:AbortSignal.timeout(45000)})
-        status('已發出請求，無法確認是否接收。請先查看影印機，避免重複送印。')
+        status('已發出請求，請確認出紙，勿重複送印。')
       }catch{status('無法確認傳送結果，請先查看影印機和網路，避免重複送印。')}
   })
 }

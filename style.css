@@ -70,3 +70,11 @@ body:has(fieldset:not([hidden])){padding-bottom:calc(145px + env(safe-area-inset
 fieldset{scroll-margin-bottom:100px}
 #bar{padding-bottom:env(safe-area-inset-bottom)}
 }
+
+.network{border-block:1px solid #dce5e2;padding:16px 0;margin:18px 0}
+#access{font-weight:600}
+#accessHint:empty,#invalid:empty,#hint:empty{display:none}
+#accessHint{margin:9px 0 0}
+#advanced{margin-bottom:18px}
+#advanced label{display:block;margin-top:12px}
+#prefs{max-height:90dvh;overflow:auto}
