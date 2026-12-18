@@ -1,11 +1,12 @@
+import {area,box,density,invalid,init,ratio,mode,reset,clamp} from './layout.js'
 import {dpi,target} from './printer.js'
 import {W,H,diffusion,raster,encode,form} from './pcl.js'
 const $=s=>document.querySelector(s), el=id=>$('#'+id)
 const canvas=$('canvas'), ctx=canvas.getContext('2d',{willReadFrequently:true})
-canvas.width=W;canvas.height=H
+canvas.width=W/3;canvas.height=Math.round(H/3)
 const pages=[],input=$('[type=file]'),dialog=$('dialog')
 let index=0,busy=false
-const status=t=>el('status').textContent=t
+const status=t=>{el('status').textContent=t;el('status').hidden=!t}
 for(let n=1;n<=5;n++)el('copies').add(new Option(n+' 份',n))
 function sync(){
   const p=pages[index]
@@ -13,12 +14,13 @@ function sync(){
   el('next').disabled=busy||index>=pages.length-1
   el('prev').disabled=busy||!index
   $('fieldset').disabled=busy||!p
+  if(!p)bitmap=null
+  el('settings').disabled=busy
   el('send').disabled=busy||!p
   el('empty').hidden=!!p
   canvas.hidden=!p
   $('output').textContent=(p?index+1:0)+' / '+pages.length
-  el('scale').value=p?.scale??100
-  el('percent').textContent=el('scale').value+'%'
+  display()
   el('list').textContent=p?'':'尚未加入文件'
   pages.forEach((item,i)=>{
     const row=document.createElement('div'),name=document.createElement('button'),remove=document.createElement('button')
@@ -39,61 +41,87 @@ function sync(){
     row.append(name,remove);el('list').append(row)
   })
 }
-async function render(p){
-  let img,docPage
-  const turn=p.angle%180!==0
-  const w=turn?H:W,h=turn?W:H
-  if(p.pdf){
-    docPage=await p.source.getPage(p.num)
-    const v=docPage.getViewport({scale:1})
-    const viewport=docPage.getViewport({scale:Math.min(w/v.width,h/v.height)})
-    img=document.createElement('canvas')
-    img.width=Math.ceil(viewport.width);img.height=Math.ceil(viewport.height)
-    await docPage.render({canvasContext:img.getContext('2d'),viewport}).promise
-  }else{
-    img=new Image()
-    const url=URL.createObjectURL(p.source)
-    try{img.src=url;await img.decode()}finally{URL.revokeObjectURL(url)}
-  }
-  ctx.fillStyle='white';ctx.fillRect(0,0,W,H)
+let bitmap
+const fields=$('fieldset')
+const pointers=new Map()
+let gesture,lastTap
+function display(editing=false){
+  const p=pages[index]
+  fields.hidden=!p
+  const bad=pages.findIndex(invalid)
+  el('send').disabled=busy||!p||bad!==-1||!bitmap
+  if(!p)return
+  const error=invalid(p)
+  el('fix').hidden=bad===-1
+  el('hint').className=bad!==-1?'warn':''
+  el('hint').textContent=bad!==-1?
+    '第 '+(bad+1)+' 頁尺寸無效或超出範圍。可印上限 195.07 × 265.85 mm，請調整後再列印。':
+    !p.original&&p.mode==='fit'?'沒有原始尺寸資料，已符合頁面。':
+    p.mode==='original'?'依檔案尺寸顯示。可拖曳移動，原始尺寸不會隨手勢縮放。':
+    '拖曳移動 · 雙指縮放 · 雙擊置中'
+  for(const [id,key] of [['originalSize','original'],['fit','fit'],['custom','custom']])
+    el(id).setAttribute('aria-pressed',p.mode===key)
+  el('originalSize').disabled=!p.original
+  el('lock').textContent=p.locked?'🔒 等比':'🔓 自由'
+  el('lock').setAttribute('aria-pressed',p.locked)
+  for(const k of ['w','h'])if(!editing||document.activeElement!==el(k))
+    el(k).value=p[k]?Number(p[k].toFixed(2)):''
+  if(!bitmap)return
+  clamp(p)
+  const {cx,cy,dw,dh}=box(p,canvas.width/area[0])
+  ctx.clearRect(0,0,canvas.width,canvas.height)
+  if(!p.w||!p.h)return
   ctx.save()
-  ctx.translate(W/2,H/2);ctx.rotate(p.angle*Math.PI/180)
-  const k=Math.min(w/img.width,h/img.height)*p.scale/100
-  ctx.imageSmoothingQuality='high'
-  ctx.drawImage(img,-img.width*k/2,-img.height*k/2,img.width*k,img.height*k)
+  ctx.translate(cx,cy);ctx.rotate(p.angle*Math.PI/180)
+  ctx.drawImage(bitmap,-dw/2,-dh/2,dw,dh)
   ctx.restore()
-  if(docPage){img.width=0;docPage.cleanup()}
-  return raster(ctx)
+  ctx.strokeStyle=error?'#b53522':'#15857c'
+  ctx.lineWidth=3
+  const unit=canvas.width/area[0]
+  ctx.strokeRect(cx-p.w*unit/2,cy-p.h*unit/2,p.w*unit,p.h*unit)
+  if(pointers.size){
+    if(!p.x)ctx.fillRect(cx,0,2,canvas.height)
+    if(!p.y)ctx.fillRect(0,cy,canvas.width,2)
+  }
+}
+async function decode(source){
+  const img=new Image(),url=URL.createObjectURL(source)
+  try{img.src=url;await img.decode();return img}finally{URL.revokeObjectURL(url)}
+}
+async function render(p){
+  bitmap=null
+  if(p.pdf){
+    const pdf=await p.source.getPage(p.num)
+    const v=pdf.getViewport({scale:1})
+    const viewport=pdf.getViewport({scale:1200/Math.max(v.width,v.height)})
+    const c=document.createElement('canvas')
+    c.width=Math.ceil(viewport.width);c.height=Math.ceil(viewport.height)
+    await pdf.render({canvasContext:c.getContext('2d'),viewport}).promise
+    pdf.cleanup()
+    bitmap=c
+  }else bitmap=await decode(p.source)
 }
 // Render at print resolution in horizontal strips, preserving dither errors across seams.
 async function printPage(p,resolution){
-  if(resolution===300)return render(p)
-  const width=W*2,height=H*2,strip=document.createElement('canvas')
+  const width=W*resolution/300,height=H*resolution/300,strip=document.createElement('canvas')
   const g=strip.getContext('2d',{willReadFrequently:true})
   const state=diffusion(width),bits=new Uint8Array(width*height/8)
-  const turn=p.angle%180!==0
-  const w=turn?height:width,h=turn?width:height
+  const {cx,cy,dw,dh}=box(p,resolution/25.4)
   let pdf,img,viewport
   if(p.pdf){
     pdf=await p.source.getPage(p.num)
-    const v=pdf.getViewport({scale:1})
-    viewport=pdf.getViewport({scale:Math.min(w/v.width,h/v.height)*p.scale/100})
-  }else{
-    img=new Image()
-    const url=URL.createObjectURL(p.source)
-    try{img.src=url;await img.decode()}finally{URL.revokeObjectURL(url)}
-  }
-  const k=img?Math.min(w/img.width,h/img.height)*p.scale/100:1
-  const dw=img?img.width*k:viewport.width,dh=img?img.height*k:viewport.height
+    viewport=pdf.getViewport({scale:dw/pdf.getViewport({scale:1}).width})
+  }else img=await decode(p.source)
   strip.width=width
   try{
     for(let y=0;y<height;y+=1570){
       strip.height=1570
       g.fillStyle='white';g.fillRect(0,0,width,strip.height)
-      g.translate(width/2,height/2-y)
+      g.translate(cx,cy-y)
       g.rotate(p.angle*Math.PI/180)
       g.translate(-dw/2,-dh/2)
       if(pdf){
+        g.scale(1,dh/viewport.height)
         const m=g.getTransform()
         g.resetTransform()
         await pdf.render({canvasContext:g,viewport,transform:[m.a,m.b,m.c,m.d,m.e,m.f]}).promise
@@ -116,7 +144,7 @@ async function run(fn){
 function preview(){
   return run(async()=>{
     if(pages.length)await render(pages[index])
-    status('檔案在本機處理，確認後才送印。')
+    status('')
   })
 }
 function add(files){
@@ -131,7 +159,12 @@ function add(files){
           pdf.GlobalWorkerOptions.workerSrc=(await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default
           const doc=await pdf.getDocument({data:await source.arrayBuffer(),isEvalSupported:false}).promise
           if(pages.length+doc.numPages>20){await doc.destroy();throw Error('頁數超過限制')}
-          for(let num=1;num<=doc.numPages;num++)pages.push({name:name+' · '+num,pdf:true,source:doc,num,angle:0,scale:100})
+          const batch=[]
+          for(let num=1;num<=doc.numPages;num++){
+            const v=(await doc.getPage(num)).getViewport({scale:1})
+            batch.push(init({name:name+' · '+num,pdf:true,source:doc,num},v.width,v.height,72))
+          }
+          pages.push(...batch)
         }else{
           if(pages.length>=20)throw Error('頁數超過限制')
           if(/\.hei[cf]$/i.test(name)||/image\/hei[cf]/.test(source.type)){
@@ -139,25 +172,89 @@ function add(files){
             source=await heicTo({blob:source,type:'image/png'})
           }
           if(!/^image\/(jpeg|png|webp|bmp)$/i.test(source.type))throw Error('不支援的格式')
-          const page={source,name,angle:0,scale:100}
-          await render(page)
-          pages.push(page)
+          const img=await decode(source)
+          pages.push(init({source,name},img.width,img.height,await density(source)))
         }
       }catch(e){console.warn(e);errors.push(source.name)}
     }
     if(pages.length>start)index=start
     if(pages.length)await render(pages[index])
-    status(errors.length?'無法加入 '+errors.join('、')+'。請確認格式、密碼或總頁數（最多 20 頁）。':'已加入文件，尚未送印。')
+    if(pages.length>start&&matchMedia('(max-width:760px)').matches)
+      requestAnimationFrame(()=>$('section').scrollIntoView({block:'start'}))
+    status(errors.length?'無法加入 '+errors.join('、')+'。請確認格式、密碼或總頁數（最多 20 頁）。':'')
   })
 }
 for(const button of document.querySelectorAll('.pick'))button.onclick=()=>input.click()
 input.onchange=()=>{add([...input.files]);input.value=''}
 el('prev').onclick=()=>{index--;preview()}
 el('next').onclick=()=>{index++;preview()}
-el('rotate').onclick=()=>{const p=pages[index];p.angle=(p.angle+90)%360;preview()}
-el('reset').onclick=()=>{Object.assign(pages[index],{angle:0,scale:100});preview()}
-el('scale').oninput=e=>el('percent').textContent=e.target.value+'%'
-el('scale').onchange=e=>{pages[index].scale=+e.target.value;preview()}
+for(const [id,key] of [['originalSize','original'],['fit','fit'],['custom','custom']])
+  el(id).onclick=()=>{mode(pages[index],key);display()}
+el('fix').onclick=()=>{for(const p of pages)if(invalid(p))mode(p,'fit');display()}
+el('rotate').onclick=()=>{
+  const p=pages[index]
+  p.angle=(p.angle+90)%360
+  if(p.mode==='fit')mode(p,'fit')
+  else [p.w,p.h]=[p.h,p.w]
+  display()
+}
+el('reset').onclick=()=>{reset(pages[index]);display()}
+el('center').onclick=()=>{Object.assign(pages[index],{x:0,y:0});display()}
+el('lock').onclick=()=>{
+  const p=pages[index]
+  p.locked=!p.locked
+  p.mode='custom'
+  if(p.locked)p.h=p.w/ratio(p)
+  display()
+}
+for(const k of ['w','h']){
+  el(k).oninput=()=>{
+    const p=pages[index]
+    p.mode='custom'
+    p[k]=Math.max(0,Number(el(k).value)||0)
+    if(p.locked){
+      if(k==='w')p.h=p.w/ratio(p)
+      else p.w=p.h*ratio(p)
+    }
+    display(true)
+  }
+}
+function point(){
+  const [a,b=a]=pointers.values()
+  return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}
+}
+function anchor(){
+  const p=pages[index]
+  gesture={page:p,start:point(),x:p.x,y:p.y,w:p.w,h:p.h,moved:pointers.size>1}
+}
+canvas.onpointerdown=e=>{
+  if(busy||pointers.size>=2||invalid(pages[index]))return
+  canvas.setPointerCapture(e.pointerId)
+  pointers.set(e.pointerId,e)
+  anchor()
+}
+canvas.onpointermove=e=>{
+  if(!pointers.has(e.pointerId)||busy||gesture.page!==pages[index])return
+  pointers.set(e.pointerId,e)
+  const {page:p,start,x,y,w,h}=gesture,now=point()
+  const u=area[0]/canvas.getBoundingClientRect().width
+  if(start.d&&p.mode!=='original'){
+    const k=Math.min(area[0]/w,area[1]/h,Math.max(0.1/w,0.1/h,now.d/start.d))
+    p.w=w*k;p.h=h*k;p.mode='custom'
+  }
+  const snap=n=>Math.abs(n)<4*u?0:n
+  p.x=snap(x+(now.x-start.x)*u);p.y=snap(y+(now.y-start.y)*u)
+  if(Math.hypot(now.x-start.x,now.y-start.y)>4)gesture.moved=true
+  display()
+}
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+  if(!pointers.delete(e.pointerId))return
+  if(pointers.size){anchor();gesture.moved=true;return}
+  if(!gesture.moved&&e.type==='pointerup'&&lastTap?.page===pages[index]&&e.timeStamp-lastTap.time<350&&Math.hypot(e.x-lastTap.x,e.y-lastTap.y)<24){
+    el('center').click();lastTap=null
+  }else lastTap=gesture.moved?null:{time:e.timeStamp,x:e.x,y:e.y,page:pages[index]}
+  display()
+}
 const copies=()=>Number(el('copies').value)
 function output(ip,resolution){
   return run(async()=>{
@@ -178,6 +275,7 @@ function output(ip,resolution){
 }
 let job
 el('send').onclick=()=>{
+  if(pages.some(invalid))return
   if(!target){status('正在尋找印表機，請稍候再試。');return}
   job={host:target,resolution:dpi}
   el('destination').textContent=target+' · '+dpi+' DPI'

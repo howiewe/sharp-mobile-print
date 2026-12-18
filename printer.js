@@ -78,6 +78,7 @@ async function discover(){
   lamp.textContent=found?'已偵測到':'未偵測到'
   refresh()
 }
+el('retry').onclick=()=>{prefs.close();discover()}
 panel.ontoggle=refresh
 el('refresh').onclick=discover
 el('settings').onclick=el('quality').onclick=()=>{

@@ -27,20 +27,20 @@
 <div class="pager"><button id="prev" aria-label="上一頁">‹</button><output>0 / 0</output><button id="next" aria-label="下一頁">›</button></div>
 </section>
 <aside>
+<fieldset disabled hidden>
+<div class="pair"><button id="rotate">↻ 旋轉</button><button id="center">置中</button><button id="reset">還原</button></div>
+<div class="pair modes"><button id="originalSize">原始尺寸</button><button id="fit">符合頁面</button><button id="custom">自訂</button></div>
+<div class="row measures"><label>寬 mm<input id="w" type="number" min="0.1" step="any" inputmode="decimal"></label><button id="lock">鎖定</button><label>高 mm<input id="h" type="number" min="0.1" step="any" inputmode="decimal"></label></div>
+<p id="hint" role="status"></p><button id="fix" hidden>超出範圍的頁面改為符合頁面</button>
+</fieldset>
 <div class="row"><h2>文件</h2><button class="pick link">＋ 加入</button></div>
 <input hidden type="file" multiple accept=".jpg,.jpeg,.png,.webp,.bmp,.heic,.heif,.pdf">
 <div id="list"></div>
-<hr><h2>本頁排版</h2>
-<fieldset disabled>
-<div class="row"><label for="scale">縮放</label><strong id="percent">100%</strong></div>
-<input id="scale" type="range" min="10" max="100" value="100">
-<div class="pair"><button id="rotate">↻　旋轉 90°</button><button id="reset">還原排版</button></div>
-</fieldset>
+
 <hr>
 <div class="row"><h2>輸出設定</h2><button class="link" id="quality"></button></div>
-<div class="row">份數<select id="copies" aria-label="份數"></select></div>
-<p id="status" role="status">檔案在本機處理，確認後才送印。</p>
-<button id="send" class="primary wide" disabled>直接列印…</button>
+<div id="bar"><p id="status" role="status" hidden></p><div class="row">份數<select id="copies" aria-label="份數"></select></div>
+<button id="send" class="primary wide" disabled>直接列印…</button></div>
 </aside></main>
 <dialog><h2>確認送印至 SHARP？</h2><p id="destination"></p><strong id="summary"></strong>
 <p>此功能仍在測試。按下確認後會透過區域網路 HTTP 傳送文件，可能立即出紙。請先核對設備 IP。瀏覽器無法確認出紙結果，請勿重複送印。</p>
@@ -51,6 +51,8 @@
 <p>600 DPI 細節較多，若手機處理較慢可選 300 DPI。</p>
 <label>手動指定區網 IP（選填）<input id="ip" inputmode="decimal" placeholder="留空自動尋找"></label>
 <p>自動模式會檢查主機名稱和 192.168.1.199。請允許瀏覽器存取區域網路。燈號無法確認設備身分。</p>
+<p>若曾封鎖，請在瀏覽器的網站設定允許區域網路存取後再試。重新偵測使用已儲存的設定。</p>
+<button id="retry">重新偵測</button>
 <button id="auto" class="link">清空並改用自動尋找</button>
 <p role="alert" id="invalid"></p>
 <div class="pair"><button id="dismiss">取消</button><button class="primary" id="apply">儲存設定</button></div>
