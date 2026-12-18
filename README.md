@@ -1,4 +1,4 @@
-# 隨手印 · SHARP MX-M316N
+# SHARP 列印 · MX-M316N
 
 執行環境為 Node.js 24、Chrome。首次執行 `npm ci`，接著 `npm run build`、`npm test`、`npm start`。在本機開啟 http://localhost:4173/ 。Windows 可雙擊 `start.cmd` 啟動預覽。
 
@@ -10,7 +10,7 @@
 
 正式版建置的 dist 目錄可放在 HTTPS 網站根目錄。Android 安裝 PWA 後可測試分享檔案，暫存於該網站的 Cache Storage，讀取後移除。中斷時可能殘留，必要時清除網站資料。尚未實測 LINE、手機分享或 HTTPS 到 HTTP 的送印。iPhone 分享入口未實作。推送 main 後由 GitHub Actions 測試並部署至 [GitHub Pages](https://howiewe.github.io/sharp-mobile-print/)。
 
-綠燈代表兩張設備圖片符合預期尺寸，橘燈代表使用 IP，均不保證設備身分。狀態面板只裁切原廠頁面，瀏覽器限制或字體差異可能讓畫面無法顯示或位置偏移。
+自動模式會檢查主機名稱及固定 IP。任一地址的兩張圖片符合預期尺寸就顯示綠燈，兩者皆未通過才顯示橘燈。手動模式只檢查指定 IP。燈號無法確認設備身分或能否列印。狀態面板只裁切原廠頁面，瀏覽器限制或字體差異可能讓畫面無法顯示或位置偏移。
 
 測試會檢查 PNG、PDF、排版、取消、輸出結構與模擬分享。沒有向影印機送出工作。
 

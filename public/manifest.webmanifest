@@ -1,6 +1,6 @@
 {
-  "name": "隨手印 SHARP",
-  "short_name": "隨手印",
+  "name": "SHARP 列印",
+  "short_name": "SHARP 列印",
   "scope": "./",
   "start_url": "./",
   "display": "standalone",

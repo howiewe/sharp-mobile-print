@@ -3,12 +3,13 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#125a51">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg">
-<link rel="stylesheet" href="/style.css"><title>隨手印 · SHARP MX-M316N</title><link rel="apple-touch-icon" href="./icon192.png"></head>
+<link rel="stylesheet" href="/style.css"><title>SHARP 列印 · MX-M316N</title><link rel="apple-touch-icon" href="./icon192.png"></head>
 <body>
-<header><img src="./icon.svg" width="42" alt=""><b>隨手印</b></header>
+<header><img src="./icon.svg" width="42" alt=""><b>SHARP 列印</b></header>
 <div id="printer">
 <div class="row"><div><b>SHARP MX-M316N</b><div id="lamp" role="status">正在尋找印表機…</div></div><button id="settings">設定</button></div>
 <details id="panel"><summary>印表機狀態</summary>
+<p>燈號只表示是否偵測到設備，無法確認能否正常列印。</p>
 <div class="row"><span>原廠即時頁面</span><button class="link" id="refresh">重新整理</button></div>
 <div id="clip"></div>
 <p>若畫面空白或不完整，請允許區域網路存取或<a id="original" target="_blank" rel="noopener noreferrer">開啟原廠頁面</a>。</p>
@@ -49,7 +50,7 @@
 <label class="row">列印品質<select id="dpi"><option value="600">600 DPI（預設）</option><option value="300">300 DPI（快速）</option></select></label>
 <p>600 DPI 細節較多，若手機處理較慢可選 300 DPI。</p>
 <label>手動指定區網 IP（選填）<input id="ip" inputmode="decimal" placeholder="留空自動尋找"></label>
-<p>自動模式會先用主機名稱尋找，找不到時使用 192.168.1.199。請允許瀏覽器存取區域網路。燈號無法確認設備身分。</p>
+<p>自動模式會檢查主機名稱和 192.168.1.199。請允許瀏覽器存取區域網路。燈號無法確認設備身分。</p>
 <button id="auto" class="link">清空並改用自動尋找</button>
 <p role="alert" id="invalid"></p>
 <div class="pair"><button id="dismiss">取消</button><button class="primary" id="apply">儲存設定</button></div>

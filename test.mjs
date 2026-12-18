@@ -10,22 +10,33 @@ const browser=await chromium.launch({channel:'chrome'})
 try{
  const page=await browser.newPage({viewport:{width:375,height:780}})
  const external=[]
+ const hostname='mx-m316n--9501081800.local', ip='192.168.1.199'
+ let responding=[]
  await page.route('**/*',route=>{
    if(route.request().url().startsWith('http://127.0.0.1:4288/'))return route.continue()
-   if(/^http:\/\/mx-m316n--9501081800\.local\/(logo.gif|body.png)\?/.test(route.request().url()))return route.fulfill({status:404})
+   const url=new URL(route.request().url())
+   if(route.request().method()==='GET'&&[hostname,ip,'192.168.0.2'].includes(url.hostname)&&['/logo.gif','/body.png'].includes(url.pathname)){
+     const [w,h]=responding.includes(url.hostname)?(url.pathname==='/logo.gif'?[102,15]:[128,112]):[1,1]
+     return route.fulfill({contentType:'image/svg+xml',body:`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"/>`})
+   }
    external.push(route.request().url());return route.abort()
  })
  page.on('pageerror',console.error)
  page.on('console',m=>{if(m.type()==='error'||m.type()==='warning')console.log(m.text())})
- await page.goto('http://127.0.0.1:4288'+base)
- await page.waitForSelector('#lamp[data-state=ip]')
- assert.match(await page.textContent('#lamp'),/192.168.1.199/)
+ for(const hosts of [[],[hostname],[ip],[hostname,ip]]){
+   responding=hosts
+   await page.goto('http://127.0.0.1:4288'+base)
+   await page.waitForSelector('#lamp[data-state]')
+   assert.equal(await page.getAttribute('#lamp','data-state'),hosts.length?'found':'missing')
+   assert.equal(await page.textContent('#lamp'),hosts.length?'已偵測到':'未偵測到')
+ }
  assert.equal(await page.textContent('#quality'),'600 DPI')
  await page.click('#settings')
  await page.selectOption('#dpi','300')
  await page.fill('#ip','192.168.0.2')
  await page.click('#apply')
  await page.reload()
+ await page.waitForSelector('#lamp[data-state=missing]')
  assert.equal(await page.textContent('#quality'),'300 DPI')
  await page.click('#quality')
  await page.selectOption('#dpi','600')

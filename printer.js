@@ -11,7 +11,7 @@ if(!valid(manual))manual=''
 export let dpi=localStorage.getItem('sharp-dpi')==='300'?300:600
 export let target=''
 let generation=0
-function probe(file,w,h){
+function probe(host,file,w,h){
   return new Promise(resolve=>{
     const image=new Image()
     const timer=setTimeout(()=>resolve(false),6000)
@@ -20,8 +20,12 @@ function probe(file,w,h){
       clearTimeout(timer)
       resolve(image.naturalWidth===w&&image.naturalHeight===h)
     }
-    image.src='http://'+name+'/'+file+'?check='+Date.now()
+    image.src='http://'+host+'/'+file+'?check='+Date.now()
   })
+}
+async function detected(host){
+  const results=await Promise.all([probe(host,'logo.gif',102,15),probe(host,'body.png',128,112)])
+  return results.every(Boolean)
 }
 function fit(){
   const frame=clip.firstChild
@@ -56,11 +60,22 @@ async function discover(){
   lamp.textContent='正在尋找印表機…'
   delete lamp.dataset.state
   refresh()
-  const found=!manual&&(await Promise.all([probe('logo.gif',102,15),probe('body.png',128,112)])).every(Boolean)
+  const hosts=manual?[manual]:[name,fallback]
+  // Start both checks together, preserving hostname priority for the destination.
+  const checks=hosts.map(detected)
+  let found=false
+  for(const [i,check] of checks.entries()){
+    if(await check){
+      if(seq!==generation)return
+      target=hosts[i]
+      found=true
+      break
+    }
+  }
   if(seq!==generation)return
-  target=manual||(found?name:fallback)
-  lamp.dataset.state=found?'found':'ip'
-  lamp.textContent=found?'自動找到 · 設備有回應':(manual?'手動 IP':'使用預設 IP')+' · '+target
+  if(!found)target=manual||fallback
+  lamp.dataset.state=found?'found':'missing'
+  lamp.textContent=found?'已偵測到':'未偵測到'
   refresh()
 }
 panel.ontoggle=refresh
